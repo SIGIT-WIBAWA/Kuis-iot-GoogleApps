@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis IoT — Pertemuan ke-1 | Universitas BSI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;
+    --accent:#00d4aa;--accent2:#0099ff;--warn:#f7c948;--danger:#ff6b6b;
+    --text:#e6edf3;--text2:#8b949e;
+    --mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,170,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,170,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+  .container{position:relative;z-index:1;max-width:800px;margin:0 auto;padding:2rem 1.5rem 4rem}
+  header{text-align:center;margin-bottom:2.5rem;animation:fadeDown .6s ease both}
+  .badge{display:inline-block;font-family:var(--mono);font-size:.7rem;color:var(--accent);border:1px solid var(--accent);padding:.25rem .75rem;border-radius:2px;letter-spacing:.08em;margin-bottom:1rem;text-transform:uppercase}
+  h1{font-family:var(--mono);font-size:clamp(1.4rem,4vw,2rem);font-weight:700;line-height:1.2;margin-bottom:.5rem}
+  h1 span{color:var(--accent)}
+  .subtitle{font-size:.95rem;color:var(--text2);margin-bottom:1.5rem}
+  #identity-screen{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:2rem;margin-bottom:2rem;animation:fadeUp .5s ease both .2s}
+  #identity-screen h2{font-family:var(--mono);font-size:.85rem;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.2rem}
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+  .field label{display:block;font-size:.75rem;color:var(--text2);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}
+  .field input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:var(--sans);font-size:.95rem;padding:.6rem .9rem;outline:none;transition:border-color .2s}
+  .field input:focus{border-color:var(--accent)}
+  .progress-bar-wrap{background:var(--surface2);border-radius:99px;height:6px;margin-bottom:.6rem;overflow:hidden}
+  .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .4s ease}
+  .progress-label{font-family:var(--mono);font-size:.75rem;color:var(--text2);margin-bottom:1.5rem}
+  .progress-label span{color:var(--accent)}
+  .q-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.8rem;margin-bottom:1.5rem;animation:fadeUp .4s ease both}
+  .q-number{font-family:var(--mono);font-size:.72rem;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.8rem}
+  .q-text{font-size:1rem;font-weight:500;line-height:1.6;color:var(--text);margin-bottom:1.4rem}
+  .options{display:flex;flex-direction:column;gap:.6rem}
+  .opt{display:flex;align-items:flex-start;gap:.75rem;padding:.75rem 1rem;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:background .15s,border-color .15s,transform .1s;user-select:none}
+  .opt:hover:not(.locked){border-color:var(--accent2);background:rgba(0,153,255,.06);transform:translateX(3px)}
+  .opt.selected{border-color:var(--accent2);background:rgba(0,153,255,.1)}
+  .opt.correct{border-color:var(--accent);background:rgba(0,212,170,.1)}
+  .opt.wrong{border-color:var(--danger);background:rgba(255,107,107,.1)}
+  .opt-letter{font-family:var(--mono);font-size:.8rem;font-weight:700;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px;border:1px solid var(--border);color:var(--text2);transition:all .15s;flex-shrink:0;margin-top:1px}
+  .opt.selected .opt-letter{border-color:var(--accent2);color:var(--accent2)}
+  .opt.correct  .opt-letter{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.15)}
+  .opt.wrong    .opt-letter{border-color:var(--danger);color:var(--danger);background:rgba(255,107,107,.15)}
+  .opt-text{font-size:.92rem;line-height:1.5;color:var(--text)}
+  .feedback{display:none;margin-top:1rem;padding:.75rem 1rem;border-radius:6px;font-size:.88rem;font-family:var(--mono);letter-spacing:.02em}
+  .feedback.show{display:block;animation:fadeUp .25s ease}
+  .feedback.ok{background:rgba(0,212,170,.1);color:var(--accent);border:1px solid rgba(0,212,170,.3)}
+  .feedback.nok{background:rgba(255,107,107,.1);color:var(--danger);border:1px solid rgba(255,107,107,.3)}
+  .btn{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.75rem 1.6rem;border-radius:6px;border:none;cursor:pointer;transition:all .2s}
+  .btn-primary{background:var(--accent);color:#0d1117}
+  .btn-primary:hover{background:#00f0c0;transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,212,170,.3)}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}
+  .btn-outline:hover{border-color:var(--accent2);color:var(--text)}
+  .btn-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .nav-dots{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.5rem}
+  .dot{width:28px;height:28px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);font-family:var(--mono);font-size:.65rem;color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+  .dot.answered{border-color:var(--accent2);color:var(--accent2);background:rgba(0,153,255,.1)}
+  .dot.correct{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.1)}
+  .dot.wrong{border-color:var(--danger);color:var(--danger);background:rgba(255,107,107,.1)}
+  .dot.active{border-color:var(--warn);color:var(--warn)}
+  #result-screen{display:none;text-align:center;animation:fadeUp .5s ease}
+  .score-ring{width:160px;height:160px;margin:0 auto 2rem;position:relative}
+  .score-ring svg{transform:rotate(-90deg)}
+  .score-ring .ring-bg{fill:none;stroke:var(--surface2);stroke-width:10}
+  .score-ring .ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.5s ease}
+  .score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .score-num{font-family:var(--mono);font-size:2.2rem;font-weight:700}
+  .score-label{font-size:.75rem;color:var(--text2);font-family:var(--mono)}
+  .result-name{font-family:var(--mono);font-size:.9rem;color:var(--text2);margin-bottom:.4rem}
+  .result-grade{font-family:var(--mono);font-size:1.8rem;font-weight:700;margin-bottom:1.5rem}
+  .result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0 2rem}
+  .stat-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem}
+  .stat-val{font-family:var(--mono);font-size:1.6rem;font-weight:700;display:block;margin-bottom:.3rem}
+  .stat-key{font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+  .submit-box{background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:1.5rem;margin:1.5rem 0;text-align:left}
+  .submit-box h3{font-family:var(--mono);font-size:.85rem;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem}
+  .submit-box p{font-size:.88rem;color:var(--text2);margin-bottom:1rem;line-height:1.6}
+  .url-input-wrap{display:flex;gap:.6rem;margin-bottom:.75rem}
+  .url-input-wrap input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:.75rem;padding:.6rem .9rem;outline:none;transition:border-color .2s}
+  .url-input-wrap input:focus{border-color:var(--accent)}
+  .url-input-wrap input::placeholder{color:var(--text2)}
+  #submit-status{font-family:var(--mono);font-size:.8rem;margin-top:.5rem;padding:.6rem .9rem;border-radius:4px;display:none}
+  #submit-status.sending{background:rgba(247,201,72,.1);color:var(--warn);border:1px solid rgba(247,201,72,.3);display:block}
+  #submit-status.success{background:rgba(0,212,170,.1);color:var(--accent);border:1px solid rgba(0,212,170,.3);display:block}
+  #submit-status.error{background:rgba(255,107,107,.1);color:var(--danger);border:1px solid rgba(255,107,107,.3);display:block}
+  .review-title{font-family:var(--mono);font-size:.8rem;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;text-align:left;margin-bottom:1rem;margin-top:2rem}
+  .review-item{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1rem;margin-bottom:.75rem;border-left:3px solid var(--border)}
+  .review-item.correct{border-left-color:var(--accent)}
+  .review-item.wrong{border-left-color:var(--danger)}
+  .review-q{font-size:.9rem;font-weight:500;margin-bottom:.5rem}
+  .review-ans{font-family:var(--mono);font-size:.78rem;margin-top:.4rem}
+  .tag{display:inline-block;padding:.15rem .5rem;border-radius:3px;font-size:.7rem;font-family:var(--mono);font-weight:700;margin-right:.3rem}
+  .tag-ok{background:rgba(0,212,170,.15);color:var(--accent)}
+  .tag-no{background:rgba(255,107,107,.15);color:var(--danger)}
+  .tag-key{background:rgba(247,201,72,.15);color:var(--warn)}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @media(max-width:520px){.field-grid{grid-template-columns:1fr}.result-stats{grid-template-columns:1fr 1fr}h1{font-size:1.2rem}.url-input-wrap{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">Universitas Bina Sarana Informatika</div>
+    <h1>Kuis <span>Internet of Things</span></h1>
+    <p class="subtitle">Pertemuan ke-1 — Machine to Machine Communication</p>
+  </header>
+
+  <div id="identity-screen">
+    <h2>// Data Mahasiswa</h2>
+    <div class="field-grid">
+      <div class="field"><label>Nama Lengkap</label><input type="text" id="inp-nama" placeholder="Nama Anda"></div>
+      <div class="field"><label>NIM</label><input type="text" id="inp-nim" placeholder="NIM Anda"></div>
+      <div class="field"><label>Kelas</label><input type="text" id="inp-kelas" placeholder="Kelas Anda"></div>
+      <div class="field"><label>Dosen</label><input type="text" id="inp-dosen" placeholder="Nama Dosen"></div>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">Mulai Kuis →</button>
+  </div>
+
+  <div id="quiz-screen" style="display:none">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-label">Soal <span id="q-current">1</span> dari <span id="q-total">20</span></div>
+    <div class="nav-dots" id="nav-dots"></div>
+    <div id="q-container"></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" id="btn-prev" onclick="navigate(-1)">← Prev</button>
+      <button class="btn btn-primary" id="btn-next" onclick="navigate(1)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <div id="result-screen">
+    <div class="score-ring">
+      <svg viewBox="0 0 160 160" width="160" height="160">
+        <circle class="ring-bg" cx="80" cy="80" r="70"/>
+        <circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="70" stroke-dasharray="439.8" stroke-dashoffset="439.8"/>
+      </svg>
+      <div class="score-center">
+        <span class="score-num" id="score-num">0</span>
+        <span class="score-label">SKOR</span>
+      </div>
+    </div>
+    <div class="result-name" id="result-name"></div>
+    <div class="result-grade" id="result-grade"></div>
+    <div class="result-stats">
+      <div class="stat-box"><span class="stat-val" id="stat-benar" style="color:var(--accent)">0</span><span class="stat-key">Benar</span></div>
+      <div class="stat-box"><span class="stat-val" id="stat-salah" style="color:var(--danger)">0</span><span class="stat-key">Salah</span></div>
+      <div class="stat-box"><span class="stat-val" id="stat-pct"   style="color:var(--warn)">0%</span><span class="stat-key">Akurasi</span></div>
+    </div>
+
+    <div class="submit-box">
+      <h3>// Kirim Hasil ke Dosen</h3>
+      <p>Masukkan URL Apps Script yang diberikan dosen, lalu klik <b>Kirim</b>. Hasil akan langsung masuk ke Google Spreadsheet.</p>
+      <div class="url-input-wrap">
+        <input type="text" id="apps-script-url" placeholder="https://script.google.com/macros/s/XXXX/exec">
+        <button class="btn btn-primary" id="btn-submit" onclick="submitToSheets()">Kirim ↗</button>
+      </div>
+      <div id="submit-status"></div>
+    </div>
+
+    <button class="btn btn-outline" onclick="restartQuiz()" style="margin-bottom:1.5rem">↺ Ulangi Kuis</button>
+    <p class="review-title">// Review Jawaban</p>
+    <div id="review-list"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS=[
+  {q:"Siapakah tokoh yang pertama kali memperkenalkan istilah 'Internet of Things' pada tahun 1999?",opts:["Bill Gates","Kevin Ashton","Tim Berners-Lee","Vint Cerf"],ans:1},
+  {q:"Apa yang dimaksud dengan Machine to Machine (M2M) dalam konteks IoT?",opts:["Komunikasi antara manusia menggunakan mesin","Pertukaran informasi langsung antar mesin tanpa campur tangan manusia","Sistem komputer yang dikendalikan manusia secara manual","Jaringan komputer yang menghubungkan server pusat"],ans:1},
+  {q:"Perangkat ikonik yang sering disebut sebagai 'proto-IoT pertama di dunia' (1982) adalah...",opts:["Mesin ATM di Bank of America","Printer jaringan di MIT","Mesin Coca-Cola di Carnegie Mellon University","Sensor suhu di NASA"],ans:2},
+  {q:"Pada era standarisasi (2000-an), protokol standar apa yang lahir untuk memungkinkan perangkat lintas produsen berkomunikasi?",opts:["HTTP dan FTP","MQTT dan CoAP","SMTP dan POP3","TCP/IP dan UDP"],ans:1},
+  {q:"Teknologi RFID pada era perintis IoT digunakan terutama untuk...",opts:["Mengirim email secara otomatis","Streaming video real-time","Melacak barang di logistik dan supply chain","Menghubungkan perangkat rumah tangga ke internet"],ans:2},
+  {q:"Definisi Internet of Things (IoT) yang paling tepat adalah...",opts:["Jaringan komputer yang menghubungkan server-server besar di seluruh dunia","Jaringan perangkat elektronik, sensor, dan objek fisik yang saling terhubung dan berkomunikasi melalui internet","Platform media sosial berbasis kecerdasan buatan","Sistem operasi khusus untuk perangkat mobile"],ans:1},
+  {q:"Dalam arsitektur solusi IoT, tahap 'Edge IT' berfungsi untuk...",opts:["Mengumpulkan data mentah langsung dari sensor","Pra-pemrosesan data secara lokal sebelum dikirim ke pusat","Menyimpan data jangka panjang di cloud","Menampilkan hasil analitik kepada pengguna akhir"],ans:1},
+  {q:"Tiga pilar utama Internet of Things adalah...",opts:["Hardware, Network, Software","Sensor, Aktuator, Cloud","Arduino, Raspberry Pi, ESP32","Wi-Fi, Bluetooth, Zigbee"],ans:0},
+  {q:"Dalam matriks komparasi protokol jaringan IoT, protokol manakah yang memiliki jangkauan 'Sangat Jauh' dengan konsumsi daya 'Sangat Rendah'?",opts:["Wi-Fi","Bluetooth","Zigbee","LoRaWAN"],ans:3},
+  {q:"Protokol NB-IoT paling tepat digunakan untuk aplikasi...",opts:["Transfer data kecepatan tinggi antar server","Streaming video real-time di dalam rumah","Meteran pintar, tata kota, dan pemantauan lingkungan","Gaming online dengan latensi rendah"],ans:2},
+  {q:"Pada 'Fase 4: Ekosistem IoT Sejati', peran manusia dalam sistem menjadi...",opts:["Memantau setiap perangkat secara manual","Hanya mengurus pemeliharaan fisik alat, sementara AI mengelola operasional","Memasukkan data secara manual ke dalam sistem","Mengatur semua keputusan pembelian bahan baku"],ans:1},
+  {q:"Komponen 'Mikrokontroler' dalam perangkat keras IoT berfungsi sebagai...",opts:["Menangkap sinyal dari lingkungan fisik seperti suhu dan kelembaban","Menghubungkan perangkat ke jaringan internet","Otak refleks perangkat yang mengontrol fungsi dasar dan pengolahan data mentah awal","Menyimpan data besar di cloud"],ans:2},
+  {q:"Dalam 'Software Stack' IoT, lapisan Middleware (Apache Kafka, MQTT Broker) berfungsi untuk...",opts:["Menampilkan dashboard visual kepada pengguna","Manajemen antrian pesan dan integrasi jalur data super cepat","Pemrograman perangkat keras Arduino dan Raspberry Pi","Analitik berbasis kecerdasan buatan"],ans:1},
+  {q:"Penerapan IoT dalam 'Smart City' bidang Manajemen Limbah meliputi...",opts:["Sensor kualitas udara di taman kota","Optimalisasi rute truk sampah berdasarkan kapasitas real-time","Pengaturan lampu jalan otomatis","Pemantauan detak jantung warga"],ans:1},
+  {q:"Dalam pertanian presisi berbasis IoT, 'Deteksi Dini Biologis' bekerja dengan cara...",opts:["Menganalisis harga pasar pupuk secara online","Mengirim drone untuk menyiram tanaman otomatis","Mendeteksi perubahan karakteristik tanaman sebagai peringatan hama/penyakit sebelum menyebar","Mengukur kadar CO2 di atmosfer secara global"],ans:2},
+  {q:"Perbedaan utama antara LoRaWAN dan NB-IoT dalam hal infrastruktur adalah...",opts:["LoRaWAN menggunakan jaringan seluler yang sudah ada, NB-IoT membutuhkan gateway khusus","LoRaWAN mengandalkan gateway khusus, NB-IoT memanfaatkan standar jaringan seluler yang sudah ada","Keduanya menggunakan infrastruktur yang sama persis","LoRaWAN hanya untuk indoor, NB-IoT hanya untuk outdoor"],ans:1},
+  {q:"Urutan aliran data dari fisik ke internet dalam anatomi konektivitas jaringan IoT yang benar adalah...",opts:["Internet - Jaringan Inti - Backhaul - Stasiun Pangkalan - Sensor","Sensor - Stasiun Pangkalan - Backhaul - Jaringan Inti - Internet","Sensor - Backhaul - Internet - Jaringan Inti - Stasiun Pangkalan","Stasiun Pangkalan - Sensor - Internet - Backhaul - Jaringan Inti"],ans:1},
+  {q:"Dalam bidang kesehatan, 'Wearables melacak glukosa & denyut jantung' termasuk kategori...",opts:["Efisiensi Aset Fasilitas","Telemedicine berbasis cloud","Pemantauan Kontinyu untuk intervensi darurat","Manajemen inventaris alat medis"],ans:2},
+  {q:"Salah satu 'Tembok Penghalang' utama dalam pengembangan ekosistem IoT adalah...",opts:["Terlalu banyaknya jumlah perangkat IoT yang tersedia","Standar interoperabilitas yang belum seragam antar produsen","Biaya sensor yang semakin murah sehingga tidak kompetitif","Jaringan internet yang terlalu cepat untuk perangkat IoT"],ans:1},
+  {q:"Dalam era 5G, konsep 'mMTC' dirancang untuk menangani...",opts:["Streaming video 8K tanpa gangguan","Panggilan video grup hingga 1000 orang sekaligus","Kapasitas ekstrem hingga 1 juta perangkat per kilometer persegi","Enkripsi data tingkat militer untuk komunikasi rahasia"],ans:2}
+];
+
+const LETTERS=['A','B','C','D'];
+let current=0,answers=new Array(QUESTIONS.length).fill(null),answered=new Array(QUESTIONS.length).fill(false),userData={},submitted=false;
+
+function startQuiz(){
+  const nama=document.getElementById('inp-nama').value.trim(),nim=document.getElementById('inp-nim').value.trim();
+  if(!nama||!nim){alert('Nama dan NIM wajib diisi!');return}
+  userData={nama,nim,kelas:document.getElementById('inp-kelas').value.trim(),dosen:document.getElementById('inp-dosen').value.trim()};
+  document.getElementById('identity-screen').style.display='none';
+  document.getElementById('quiz-screen').style.display='block';
+  document.getElementById('q-total').textContent=QUESTIONS.length;
+  buildDots();renderQuestion(0);
+}
+
+function buildDots(){
+  const wrap=document.getElementById('nav-dots');wrap.innerHTML='';
+  QUESTIONS.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' active':'');d.textContent=i+1;d.onclick=()=>jumpTo(i);wrap.appendChild(d)});
+}
+
+function updateDots(){
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.className='dot';
+    if(answered[i])d.classList.add(answers[i]===QUESTIONS[i].ans?'correct':'wrong');
+    if(i===current)d.classList.add('active');
+  });
+}
+
+function renderQuestion(idx){
+  current=idx;const q=QUESTIONS[idx];
+  document.getElementById('q-current').textContent=idx+1;
+  document.getElementById('progress-fill').style.width=((idx+1)/QUESTIONS.length*100)+'%';
+  const container=document.getElementById('q-container');container.innerHTML='';
+  const card=document.createElement('div');card.className='q-card';
+  const qNum=document.createElement('div');qNum.className='q-number';qNum.textContent=`// Soal ${idx+1} dari ${QUESTIONS.length}`;card.appendChild(qNum);
+  const qText=document.createElement('div');qText.className='q-text';qText.textContent=q.q;card.appendChild(qText);
+  const opts=document.createElement('div');opts.className='options';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('div');btn.className='opt'+(answered[idx]?' locked':'');
+    if(answered[idx]){if(i===q.ans)btn.classList.add('correct');else if(i===answers[idx]&&answers[idx]!==q.ans)btn.classList.add('wrong')}
+    else if(answers[idx]===i)btn.classList.add('selected');
+    const letter=document.createElement('span');letter.className='opt-letter';letter.textContent=LETTERS[i];btn.appendChild(letter);
+    const text=document.createElement('span');text.className='opt-text';text.textContent=opt;btn.appendChild(text);
+    if(!answered[idx])btn.onclick=()=>selectOpt(idx,i);
+    opts.appendChild(btn);
+  });
+  card.appendChild(opts);
+  const fb=document.createElement('div');fb.className='feedback'+(answered[idx]?' show '+(answers[idx]===q.ans?'ok':'nok'):'');
+  if(answered[idx])fb.textContent=answers[idx]===q.ans?'✓ Jawaban benar!':'✗ Salah. Jawaban benar: '+LETTERS[q.ans]+'. '+q.opts[q.ans];
+  card.appendChild(fb);container.appendChild(card);
+  document.getElementById('btn-prev').disabled=idx===0;
+  const allAnswered=answered.every(Boolean),isLast=idx===QUESTIONS.length-1;
+  if(isLast&&allAnswered){document.getElementById('btn-next').textContent='Lihat Hasil →';document.getElementById('btn-next').disabled=false;document.getElementById('btn-next').onclick=showResult}
+  else{document.getElementById('btn-next').textContent='Next →';document.getElementById('btn-next').disabled=!answered[idx];document.getElementById('btn-next').onclick=()=>navigate(1);if(answered[idx])document.getElementById('btn-next').disabled=false}
+  updateDots();
+}
+
+function selectOpt(idx,i){
+  answers[idx]=i;answered[idx]=true;renderQuestion(idx);
+  setTimeout(()=>{
+    if(idx<QUESTIONS.length-1)navigate(1);
+    else{document.getElementById('btn-next').textContent='Lihat Hasil →';document.getElementById('btn-next').disabled=false;document.getElementById('btn-next').onclick=showResult}
+  },900);
+}
+
+function navigate(dir){const next=current+dir;if(next>=0&&next<QUESTIONS.length)renderQuestion(next)}
+function jumpTo(idx){renderQuestion(idx)}
+
+function showResult(){
+  document.getElementById('quiz-screen').style.display='none';
+  document.getElementById('result-screen').style.display='block';
+  let benar=0;answers.forEach((a,i)=>{if(a===QUESTIONS[i].ans)benar++});
+  const salah=QUESTIONS.length-benar,pct=Math.round(benar/QUESTIONS.length*100);
+  document.getElementById('result-name').textContent=`${userData.nama} — ${userData.nim} — ${userData.kelas}`;
+  document.getElementById('score-num').textContent=pct;
+  document.getElementById('stat-benar').textContent=benar;
+  document.getElementById('stat-salah').textContent=salah;
+  document.getElementById('stat-pct').textContent=pct+'%';
+  let grade,gradeColor;
+  if(pct>=90){grade='A — Sangat Baik';gradeColor='var(--accent)'}
+  else if(pct>=80){grade='B — Baik';gradeColor='var(--accent2)'}
+  else if(pct>=70){grade='C — Cukup';gradeColor='var(--warn)'}
+  else if(pct>=60){grade='D — Kurang';gradeColor='#ff9a3c'}
+  else{grade='E — Tidak Lulus';gradeColor='var(--danger)'}
+  const gradeEl=document.getElementById('result-grade');gradeEl.textContent=grade;gradeEl.style.color=gradeColor;
+  const ring=document.getElementById('ring-fill');ring.style.stroke=pct>=70?'var(--accent)':'var(--danger)';
+  setTimeout(()=>{ring.style.strokeDashoffset=439.8-(pct/100*439.8)},100);
+  const reviewList=document.getElementById('review-list');reviewList.innerHTML='';
+  QUESTIONS.forEach((q,i)=>{
+    const isCorrect=answers[i]===q.ans,item=document.createElement('div');
+    item.className='review-item '+(isCorrect?'correct':'wrong');
+    item.innerHTML=`<div class="review-q"><span class="tag ${isCorrect?'tag-ok':'tag-no'}">${isCorrect?'✓':'✗'}</span>${i+1}. ${q.q}</div>
+    <div class="review-ans">Jawaban Anda: <span style="color:${isCorrect?'var(--accent)':'var(--danger)'}">${answers[i]!==null?LETTERS[answers[i]]+'. '+q.opts[answers[i]]:'—'}</span>
+    ${!isCorrect?`<br><span class="tag tag-key">Kunci</span><span style="color:var(--warn)">${LETTERS[q.ans]}. ${q.opts[q.ans]}</span>`:''}</div>`;
+    reviewList.appendChild(item);
+  });
+}
+
+async function submitToSheets(){
+  if(submitted){alert('Hasil sudah dikirim!');return}
+  const url=document.getElementById('apps-script-url').value.trim();
+  if(!url||!url.startsWith('https://script.google.com')){alert('Masukkan URL Apps Script yang valid!');return}
+  const status=document.getElementById('submit-status');
+  status.className='sending';status.textContent='⏳ Mengirim data...';
+  const benar=answers.filter((a,i)=>a===QUESTIONS[i].ans).length;
+  const pct=Math.round(benar/QUESTIONS.length*100);
+  const payload={timestamp:new Date().toLocaleString('id-ID'),nama:userData.nama,nim:userData.nim,kelas:userData.kelas,dosen:userData.dosen,skor:pct,benar,salah:QUESTIONS.length-benar,total:QUESTIONS.length,jawaban:answers.map((a,i)=>a!==null?LETTERS[a]:'-').join(', ')};
+  try{
+    await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    status.className='success';status.textContent='✓ Berhasil! Hasil sudah masuk ke spreadsheet dosen.';
+    submitted=true;
+    const btn=document.getElementById('btn-submit');btn.disabled=true;btn.textContent='✓ Terkirim';
+  }catch(e){
+    status.className='error';status.textContent='✗ Gagal mengirim. Periksa koneksi atau URL Apps Script.';
+  }
+}
+
+function restartQuiz(){
+  answers=new Array(QUESTIONS.length).fill(null);answered=new Array(QUESTIONS.length).fill(false);submitted=false;
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('identity-screen').style.display='block';
+}
+</script>
+</body>
+</html>
